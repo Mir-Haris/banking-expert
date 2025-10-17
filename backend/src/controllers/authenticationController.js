@@ -89,7 +89,7 @@ const updateUserController = async (req, res) => {
 const updateEmailController = async (req, res) => {
   try {
     const { username, newEmail } = req.body;
-    
+
     if (!username || !newEmail) {
       return res.json(badRequestJsonResponse('Username and new email are required'));
     }
@@ -120,7 +120,7 @@ const updatePasswordController = async (req, res) => {
     }
 
     const user = await authenticationService.updatePassword(username, newPassword);
-    
+
     return res.json(successJsonResponse(user));
   } catch (error) {
     if (error.message === 'User not found') {
@@ -137,11 +137,17 @@ const updatePasswordController = async (req, res) => {
 const updatePreferencesController = async (req, res) => {
   try {
     const { username, ...preferences } = req.body;
+    const walletAddress = preferences.walletAddress; // Extract wallet address
+    delete preferences.walletAddress; // Remove from preferences if needed separately
     if (!username) {
       return res.json(badRequestJsonResponse('Username is required'));
     }
 
-    const user = await authenticationService.updatePreferences(username, preferences);
+    const user = await User.findOneAndUpdate(
+      { username: req.user.username },
+      { ...preferences, walletAddress },
+      { new: true, runValidators: true }
+    );
     return res.json(successJsonResponse(user));
   } catch (error) {
     if (error.message === 'User not found') {

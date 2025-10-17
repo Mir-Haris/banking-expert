@@ -1,9 +1,10 @@
+require('dotenv').config(); // Add this line at the top
 const express = require('express');
 const connectDB = require('./database/db');
 const cors = require('cors');
 
 const app = express();
-const port = 8000;
+const port = process.env.PORT || 8000;
 
 connectDB();
 

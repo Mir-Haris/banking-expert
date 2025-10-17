@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+// frontend/src/components/ProfilePage/ProfilePage.js
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ProfilePage.css';
 import DeletePopup from '../DeletePopup/DeletePopup';
 import UpdateEmailPopup from '../UpdateEmailPopup/UpdateEmailPopup';
 import UpdatePasswordPopup from '../UpdatePasswordPopup/UpdatePasswordPopup';
+import WalletConnect from '../WalletConnect/WalletConnect';
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -20,13 +22,14 @@ function ProfilePage() {
     diversification: 5,
     holdingPatience: 5,
     monitoringFrequency: 5,
-    adviceOpenness: 5
+    adviceOpenness: 5,
   });
+  const [walletAddress, setWalletAddress] = useState(null);
 
   const handlePreferenceChange = (preference, value) => {
-    setPreferences(prev => ({
+    setPreferences((prev) => ({
       ...prev,
-      [preference]: value
+      [preference]: value,
     }));
   };
 
@@ -36,20 +39,27 @@ function ProfilePage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify({
           username: localStorage.getItem('username'),
-          ...preferences
-        })
+          ...preferences,
+          walletAddress, // Send wallet address if connected
+        }),
       });
       const data = await response.json();
       if (data.status === 200) {
-        alert('Preferences updated successfully!');
+        alert('Preferences and wallet updated successfully!');
       }
     } catch (error) {
-      alert('Failed to update preferences');
+      alert('Failed to update preferences or wallet');
     }
+  };
+
+  const handleWalletConnect = (address) => {
+    setWalletAddress(address);
+    // Optionally save to localStorage
+    localStorage.setItem('walletAddress', address);
   };
 
   return (
@@ -84,6 +94,7 @@ function ProfilePage() {
       <div className="account-section">
         <h2>Account Settings</h2>
         <div className="account-buttons">
+          <WalletConnect onConnect={handleWalletConnect} />
           <button onClick={() => setShowEmailPopup(true)} className="btn">
             Update Email
           </button>
